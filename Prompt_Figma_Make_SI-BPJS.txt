@@ -1,0 +1,146 @@
+PROMPT FIGMA MAKE — SI-BPJS
+Premium Interactive Enterprise Dashboard | Anti-AI-Slop
+
+Buat desain high-fidelity website internal perusahaan bernama SI-BPJS (Sistem Informasi Pembayaran Premi BPJS Kesehatan Karyawan). Gunakan kualitas visual produk enterprise modern, dengan identitas desain yang khas, animasi login yang menarik, serta micro-interaction yang halus di seluruh website.
+
+Acuan: Rancangan Sistem Informasi BPJS, Laporan Perancangan Basis Data SI BPJS (12 tabel hasil normalisasi), dan Rancangan Input Output BPJS (I-01–I-09, O-01–O-09, Slip Gaji Final).
+
+TAHAP INI HANYA DESAIN FRONTEND DAN PROTOTIPE VISUAL INTERAKTIF. Gunakan data dummy dan local state untuk demonstrasi interaksi. Jangan membuat backend, database, API, autentikasi nyata, pembayaran online, atau integrasi layanan BPJS. Seluruh teks antarmuka dalam Bahasa Indonesia. Semua tarif dan aturan 60/40 merupakan simulasi studi kasus akademik, bukan ketentuan resmi BPJS.
+
+1. ART DIRECTION — ANTI AI SLOP
+- Create a thoughtfully handcrafted, visually distinctive enterprise product, not a generic AI-generated admin template. Reference the design quality of Linear, Stripe, Vercel, and Raycast without copying their interfaces.
+- Prioritize precise typography, intentional composition, strong information hierarchy, consistent spacing, readable data tables, and purposeful visual details.
+- Avoid random purple gradients, excessive glassmorphism, rounded cards everywhere, oversized headings, redundant badges, stock illustrations, excessive shadows, pill-shaped controls, generic welcome banners, and repetitive layouts.
+- Different pages should have different compositions appropriate to their purpose while sharing a cohesive design system.
+- Use restrained visual design for operational pages and a more expressive custom animated visual for login.
+
+2. DESIGN SYSTEM
+- Desktop-first: 1440 × 1024 px; responsive layouts for smaller desktop, tablet, and mobile screens.
+- 12-column grid, 8px spacing system, content padding 24–32px, sidebar 248px, topbar 72px.
+- Heading: Plus Jakarta Sans; body, form, table, and button: Inter. Use tabular numerals for financial amounts.
+- Page titles 28px semibold, section titles 20px semibold, card titles 16px semibold, body and tables 14px, captions 12px.
+- Colors: deep navy #102E3B; primary teal #0F766E; mint accent #6EE7B7; soft teal #E6F5F1; background #F7F9FB; surface #FFFFFF; text #14252E; secondary text #64748B; border #E2E8F0; success #16A34A; warning #D97706; error #DC2626.
+- Use subtle 1px borders, restrained shadows, 6–12px corner radii, and consistent Lucide outline icons.
+- Create a custom SI-BPJS brand mark combining healthcare protection and structured data, not an official BPJS logo.
+- Maintain accessible color contrast, clear keyboard focus, legible type, and meaningful labels. Respect prefers-reduced-motion.
+
+3. NAVIGATION AND APP SHELL
+Persistent sidebar, topbar, breadcrumb, page title, company identity and user avatar. Keep shell stable when navigating.
+Sidebar Admin:
+UTAMA: Dashboard.
+MASTER DATA: Data Pegawai, Data Keluarga, Data Divisi, Data Jabatan, Golongan & Kelas BPJS, Tarif BPJS.
+TRANSAKSI: Premi Bulanan, Perubahan Keluarga, Klaim Exception, Pengajuan Naik Kelas, Tagihan Rumah Sakit, Potongan Gaji.
+PELAPORAN: Laporan.
+AKUN: Profil, Keluar.
+Sidebar Pimpinan: Dashboard, Laporan, Profil, Keluar. Read-only access in the mockup.
+Include a sliding active indicator, icon hover feedback, collapsible sidebar, animated submenu and tooltips. On mobile, use a navigation drawer.
+
+4. SIGNATURE ANIMATED LOGIN PAGE
+Create a full-height split screen: left 42% login form, right 58% custom animated visual. On mobile, prioritize the form and use a simplified visual.
+LEFT: custom brand mark, heading “Selamat datang.”, subtitle “Kelola perlindungan kesehatan karyawan dalam satu sistem.”, username, password, show/hide password icon, visual remember-me checkbox, primary button “Masuk ke Sistem”, discreet footer. No public registration. Login button navigates to mock dashboard only; no real authentication.
+RIGHT: build a memorable custom healthcare protection scene, not a generic stock image. Use deep navy and teal, a handcrafted dimensional healthcare shield with medical cross, layered abstract orbit lines, subtle geometric grid, and a small number of floating information elements representing employee, family, and premium protection. Include a restrained 60/40 distribution visualization and the brand message “Perlindungan yang terkelola. Administrasi yang lebih mudah.”
+Motion: slow shield float (approximately 6–8px), independently floating cards with staggered timing, slow orbit rotation, subtle ambient lighting, restrained cursor parallax (maximum 8–12px), gentle card hover elevation. Use lightweight SVG/CSS where possible rather than large video assets. Keep the form stable and readable. The visual should feel premium, calm, and purposeful, not cartoonish or cluttered.
+Login form entrances: staggered opacity and 6–10px vertical movement. Focus ring animates smoothly. Login button has subtle lift, arrow movement, color transition, and press-down feedback.
+
+5. MOTION AND MICRO-INTERACTIONS
+- Hover: 150–200ms; pressed: 100–150ms; focus: 180–220ms; dropdown: 180–250ms; modal: 250–300ms; page: 250–350ms; chart reveal: 600–900ms; ambient loops: 6–15s (orbit rotation may be slower).
+- Use natural ease-out/ease-in-out and selective spring motion without exaggerated bounce.
+- Primary buttons: hover translateY(-2px), modest elevation, color shift, press scale 0.98. Secondary buttons: border/background transitions. Icon buttons: small hover highlight and accessible tooltip.
+- Cards: subtle border/elevation feedback only when interactive; no large hover scaling.
+- Sidebar: moving active indicator, smooth collapse, restrained icon motion.
+- Pages: fade in and translateY(6–10px), keeping navigation fixed.
+- Dashboard: count-up once on entry, staggered reveal, line chart draw, bar chart grow, donut reveal, animated tooltips. No continuous looping on operational pages.
+- Tables: smooth row background hover, visible action controls, contextual menu transitions, filter expansion, loading and empty states. Never scale or move rows on hover.
+- Forms: animated focus rings, dropdown and date picker reveal, checkbox transitions, inline validation, read-only computed-field styling, subtle number transition when mock values change.
+- Modal: backdrop fade and scale 0.98 to 1. Drawer: smooth slide from right. Toast: fade and slide with status icon. Loading: subtle skeleton shimmer, not a fake delay on every action.
+- Create default, hover, focus, pressed, selected, active, disabled, loading, success, error and empty states where relevant.
+- Do not animate everything at once. Reduced-motion mode must remove unnecessary movement without hiding information.
+
+6. COMPLETE PAGE INVENTORY AND CONTENT
+
+01 — LOGIN
+Use the signature design above.
+
+02 — DASHBOARD ADMIN
+Use a composed financial overview instead of a grid of identical cards. Show period filter, total pegawai, total peserta, total premi rutin, subsidi 60%, potongan premi 40%, biaya tambahan. Include donut pembagian premi, bar chart premi per divisi, optional illustrative monthly trend (clearly dummy), ringkasan klaim exception, tagihan RS belum lunas, and recent premium table (NIP, nama, divisi, kelas, jumlah peserta, total premi, aksi). Do not imply a payment transaction has been completed.
+
+03 — DATA PEGAWAI
+Table: NIP, nama, jenis kelamin, divisi, jabatan, golongan, kelas BPJS, aksi. Search, division/golongan filters, tambah, detail, edit, hapus (mock confirmation).
+Form I-02: NIP, nama lengkap, jenis kelamin, tanggal lahir, pendidikan terakhir, tanggal mulai kerja, status pernikahan, no HP, divisi, jabatan, golongan, kelas BPJS (read-only derived from golongan). Group personal and employment information in two columns.
+Detail page: profile header, personal information, employment, family and premium history tabs.
+
+04 — DATA KELUARGA
+Table: ID keluarga, NIP, nama pegawai, nama anggota keluarga, hubungan, status aktif, aksi. Search and filters.
+Form I-03: pilih pegawai/NIP, nama pegawai read-only, nama anggota keluarga, hubungan (pasangan/anak), status aktif. ID automatic. Use distinct active/inactive states.
+
+05 — DATA DIVISI
+Table: ID divisi, nama divisi, aksi. Search and tambah/edit modal containing nama divisi.
+
+06 — DATA JABATAN
+Table: ID jabatan, nama jabatan, aksi. Search and tambah/edit modal containing nama jabatan.
+
+07 — GOLONGAN & KELAS BPJS
+Table: ID golongan, nama golongan, kelas BPJS, tarif/orang, aksi. Form: nama golongan, pilih referensi tarif/kelas, tarif read-only.
+
+08 — TARIF BPJS
+Table: ID tarif, kelas BPJS, tarif per orang per bulan, aksi. Form: kelas dan nominal tarif. Optional compact class summaries. Label simulated rates. Divisi, Jabatan, Golongan and Tarif collectively implement I-01 master referensi.
+
+09 — PERUBAHAN DATA KELUARGA
+Use a chronological timeline plus data table: ID riwayat, NIP, nama pegawai, nama anggota keluarga, jenis perubahan, tanggal efektif, keterangan, aksi. Summary: total perubahan, kelahiran, perceraian, meninggal dunia.
+Form I-04: pilih pegawai, pilih/masukkan nama anggota, hubungan, jenis perubahan, tanggal efektif, status aktif baru, keterangan. Include Catat Kelahiran action for adding a child. Do not present official BPJS newborn registration numbers/status as existing stored data.
+
+10 — PREMI BULANAN
+Filter periode, divisi, kelas. Summary: peserta, premi rutin, subsidi 60%, potongan 40%. Table: NIP, nama, divisi, kelas, jumlah peserta, total premi, subsidi, potongan, aksi.
+Form I-05 Proses Premi: split layout with participant data on left and financial calculation on right. Fields: periode, pilih pegawai, nama, kelas, jumlah peserta, tarif per orang, total premi rutin, subsidi, potongan, biaya tambahan separately. Computed values read-only. Buttons Hitung, Simpan Premi, Batal. One record per NIP + periode. Use mock calculations only.
+Rules: jumlah peserta = 1 pegawai + anggota keluarga aktif; premi rutin = peserta × tarif; subsidi = 60% × premi rutin; potongan = 40% × premi rutin. Keep additional expenses separate.
+
+11 — KLAIM EXCEPTION
+Compact case summary and table: ID klaim, NIP, nama, jenis klaim, jumlah biaya, status persetujuan, penanggung jawab, aksi. Form I-06: pegawai, jenis klaim, jumlah biaya, status (Disetujui/Ditanggung Pegawai/Dalam Negosiasi), penanggung jawab (Perusahaan/Pegawai). Detail drawer and mock status feedback. No unsupported transaction-period filter.
+
+12 — PENGAJUAN NAIK KELAS
+Table: ID, NIP, nama, kelas asal, kelas tujuan, alasan, selisih tarif, penanggung selisih, aksi. Form I-07: pegawai, kelas asal, kelas tujuan, alasan (permintaan sendiri atau darurat/kelas penuh), selisih tarif, penanggung selisih. Explain study-case rule: voluntary upgrade charged to employee; emergency upgrade not charged to employee. No unsupported transaction-period filter.
+
+13 — TAGIHAN RUMAH SAKIT
+Summary: total tagihan, ditanggung BPJS, selisih biaya, tagihan belum lunas. Table: ID tagihan, NIP, nama, nama RS, total tagihan, ditanggung BPJS, selisih biaya, status bayar, aksi. Form I-08: pegawai, nama RS, total tagihan, ditanggung BPJS, selisih otomatis, status (Belum Bayar/Sebagian/Lunas). Selisih = total tagihan − ditanggung BPJS. No unsupported period filter or automatic allocation to payroll; period allocation requires confirmation/additional records.
+
+14 — POTONGAN GAJI
+Filter periode, divisi. Summary: potongan premi, potongan selisih RS, total potongan. Table: NIP, nama, periode, potongan BPJS, potongan selisih RS, total potongan, aksi.
+Form I-09 Finalisasi: NIP/nama, periode, potongan BPJS 40%, selisih RS disetujui, total potongan, gaji pokok dari slip eksternal, gaji setelah potongan BPJS dan RS. Show a prominent financial breakdown, mock finalization and preview slip. No full payroll module. Total potongan = potongan premi + selisih RS yang disetujui; do not double-count biaya tambahan. One potongan per ID BPJS.
+
+15 — PUSAT LAPORAN
+Use a curated document library with report preview thumbnails, code, title, concise description, and Lihat Laporan action. Include all 9 reports below with individual preview screens. Keep printing formal and free from decorative animation.
+O-01 Data Pegawai dan Keluarga: NIP, nama pegawai, divisi, nama keluarga, hubungan, status; include employees without family.
+O-02 Kelas BPJS Pegawai: NIP, nama, divisi, golongan, kelas, tarif/orang.
+O-03 Perubahan Data Keluarga: tanggal efektif, NIP, nama keluarga, perubahan, status saat ini.
+O-04 Premi BPJS Bulanan: NIP/nama, kelas, peserta, premi rutin, subsidi, potongan.
+O-05 Klaim Exception: ID klaim, NIP, jenis klaim, biaya, status, penanggung.
+O-06 Pengajuan Naik Kelas: ID, NIP, kelas asal/tujuan, alasan, selisih, penanggung.
+O-07 Rekonsiliasi Tagihan RS: ID/NIP, nama RS, total tagihan, ditanggung BPJS, selisih, status bayar.
+O-08 Potongan Gaji Bulanan: NIP, nama, potongan BPJS, selisih RS, total potongan.
+O-09 Rekapitulasi Premi per Divisi dan Perusahaan: divisi, pegawai, peserta, premi rutin, subsidi, potongan. This is a payment basis, not proof of payment.
+Every report: company header, report code/title, period or reporting date where supported, relevant filters, table, totals where meaningful, signature spaces for Admin SDM-BPJS and Pimpinan. Cetak, Unduh PDF, Ekspor Excel are visual/demo actions only. No transaction period filter for O-05/O-06/O-07 in current schema.
+
+16 — SLIP GAJI FINAL
+Formal document preview: company, period, NIP, name, division, gaji pokok eksternal, potongan premi BPJS, selisih RS, total potongan, gaji setelah potongan BPJS dan RS, signature areas. Mock Cetak and Unduh PDF. No claim that this is complete net salary including taxes and other deductions.
+
+17 — DASHBOARD PIMPINAN
+Read-only executive overview, total pegawai/peserta, premi rutin, subsidi, potongan, biaya tambahan, charts per division and illustrative trend, case summaries and report access. No tambah/edit/hapus controls.
+
+18 — PROFIL
+Simple profile screen with avatar, name, username and role. Login/profile/management access are proposed UI features, not existing tables in the 12-table schema.
+
+7. CONSISTENT MOCK DATA
+Company: PT Contoh Sejahtera. Period: November 2026.
+PG001 Raka Pratama, Operasional, Staf, G1, kelas 2. Family: Dina Pratama (pasangan aktif), Arka Pratama (anak aktif, kelahiran 03-11-2026). Participants 3. Tariff Rp100.000. Premium Rp300.000. Company Rp180.000. Employee Rp120.000. RS deduction Rp200.000. Total deduction Rp320.000. External base salary Rp5.000.000. Salary after BPJS/RS Rp4.680.000.
+PG002 Sinta Lestari, Keuangan, G2, kelas 3, no family dependents, 1 participant, tariff Rp80.000, premium Rp80.000, company Rp48.000, employee Rp32.000, RS deduction Rp0, total deduction Rp32.000.
+Case PG001: claim obat di luar tanggungan Rp150.000 (Disetujui, Perusahaan); emergency upgrade kelas 2 → 1 Rp100.000 (Perusahaan); RS Contoh total Rp1.500.000, covered Rp1.300.000, difference Rp200.000, status Belum Bayar (approved for example payroll deduction).
+Company totals: 2 employees, 4 participants, 2 active family members, premium Rp380.000, subsidy Rp228.000, employee premium deduction Rp152.000, extra expenses Rp450.000 (company Rp250.000, employee Rp200.000), total payroll deduction Rp352.000.
+Use fictional data consistently. Any additional illustrative chart history or master record must be labeled simulated, not real records. Do not invent current official BPJS rates. If displaying class 1 sample tariff, clearly label it a placeholder.
+
+8. REUSABLE COMPONENTS AND DELIVERY
+Create reusable app shell, navigation, buttons, icon buttons, input, select, date picker, search, table, pagination, status badges, tooltip, modal, drawer, toast, chart, summary, skeleton, empty state, report header, signatures and report preview components. Use Auto Layout and variants in Figma Design; in Figma Make use reusable frontend components and lightweight transitions.
+Group screens: 00 Design System, 01 Authentication, 02 Dashboard Admin, 03 Master Data, 04 Transaksi, 05 Laporan & Slip Gaji, 06 Dashboard Pimpinan, 07 Profil.
+Make navigation, mock forms, filters, hover states, modal/drawer and page transitions demonstrable. No backend or real destructive actions. Keep data fields consistent with the 12-table schema; do not silently add storage features for payment records, payroll, official newborn registration, or transaction dates missing in the source reports.
+
+FINAL QUALITY CHECK
+The finished prototype should feel like a real premium enterprise application: distinctive yet professional, visually consistent, responsive, accessible, fast, and alive through subtle purposeful motion. Login is the signature expressive experience; inside pages prioritize readability and efficient administration. No unnecessary landing page, public BPJS registration, clinical services or payment gateway. Deliver all listed screens, not just a dashboard.

@@ -1,0 +1,180 @@
+1. Atribut, Primary Key, dan Foreign Key Awal
+Laporan ini melanjutkan Bagian 6 laporan Perancangan Sistem Informasi Pembayaran Premi BPJS Kesehatan Karyawan. ERD pada laporan tersebut memuat 12 tabel. Bagian ini mendata atribut, primary key (PK), dan foreign key (FK) tiap tabel sebagaimana pada ERD awal. Bagian berikutnya menormalisasi tabel-tabel tersebut sampai bentuk normal ketiga (3NF), dan hasilnya menjadi dasar ERD.
+Tabel 1. Atribut, PK, dan FK pada ERD awal
+Tabel | Atribut | PK | FK
+DIVISI | id_divisi, nama_divisi | id_divisi | -
+JABATAN | id_jabatan, nama_jabatan | id_jabatan | -
+TARIF_KELAS | id_tarif, kelas_bpjs, tarif_per_orang | id_tarif | -
+GOLONGAN_KELAS | id_golongan, id_tarif, kelas_bpjs | id_golongan | id_tarif
+PEGAWAI | nip, nama, jenis_kelamin, tanggal_lahir, pendidikan_terakhir, tanggal_mulai_kerja, status_pernikahan, id_divisi, id_jabatan, id_golongan | nip | id_divisi, id_jabatan, id_golongan
+KELUARGA | id_keluarga, nip, nama, hubungan, no_hp_kepala | id_keluarga | nip
+RIWAYAT_KELUARGA | id_riwayat, id_keluarga, jenis_perubahan, tanggal_perubahan, keterangan | id_riwayat | id_keluarga
+BPJS | id_bpjs, nip, periode, kelas_bpjs, jumlah_tanggungan, total_premi, subsidi_perusahaan, potongan_pegawai, biaya_tambahan | id_bpjs | nip
+POTONGAN_GAJI | id_potongan, potongan_bpjs, potongan_selisih_rs, total_potongan | id_potongan | (belum ada)
+TAGIHAN_RS | id_tagihan, nip, nama_rs, total_tagihan, ditanggung_bpjs, selisih_biaya, status_bayar | id_tagihan | nip
+KLAIM_EXCEPTION | id_klaim, nip, jenis_klaim, jumlah_biaya, status_persetujuan, penanggung_jawab | id_klaim | nip
+NAIK_KELAS | id_naik_kelas, nip, kelas_asal, kelas_tujuan, alasan, selisih_tarif, penanggung_selisih | id_naik_kelas | nip
+Kolom kunci yang tidak disebut eksplisit pada laporan (misalnya id_riwayat, id_bpjs, id_potongan) dinamai mengikuti pola tabel lain. Tabel POTONGAN_GAJI belum memiliki FK pada ERD awal, padahal potongan harus terhubung ke pegawai dan periode. Hal ini dibenahi pada proses normalisasi.
+2. Normalisasi
+Normalisasi dilakukan dengan menggabungkan seluruh data pada dokumen ASI baru (O1 sampai O9) ke dalam satu bentuk tidak normal, lalu memecahnya bertahap menjadi 1NF, 2NF, dan 3NF.
+2.1 Bentuk Tidak Normal (UNF)
+Seluruh data satu pegawai dicatat dalam satu relasi PEGAWAI_PREMI. Relasi ini mengandung enam kelompok data berulang, sehingga belum memenuhi syarat 1NF.
+Tabel 2. Relasi tidak normal PEGAWAI_PREMI
+Kelompok | Atribut | Sifat
+Data pegawai (tidak berulang) | nip, nama, jenis_kelamin, tanggal_lahir, pendidikan_terakhir, tanggal_mulai_kerja, status_pernikahan, nama_divisi, nama_jabatan, golongan, kelas_bpjs, tarif_per_orang | Satu kali per pegawai
+Kelompok keluarga | nama_keluarga, hubungan, no_hp_kepala | Banyak anggota per pegawai
+Kelompok riwayat keluarga | jenis_perubahan, tanggal_perubahan, keterangan | Banyak catatan per anggota
+Kelompok premi bulanan | periode, jumlah_tanggungan, total_premi, subsidi_perusahaan, potongan_pegawai, biaya_tambahan, potongan_bpjs, potongan_selisih_rs, total_potongan | Satu set per bulan
+Kelompok tagihan RS | nama_rs, total_tagihan, ditanggung_bpjs, selisih_biaya, status_bayar | Banyak tagihan
+Kelompok klaim | jenis_klaim, jumlah_biaya, status_persetujuan, penanggung_jawab | Banyak klaim
+Kelompok naik kelas | kelas_asal, kelas_tujuan, alasan, selisih_tarif, penanggung_selisih | Banyak pengajuan
+2.2 Bentuk Normal Pertama (1NF)
+Syarat 1NF adalah setiap kolom bernilai tunggal dan tidak ada kelompok data yang berulang. Setiap kelompok berulang dipisah menjadi relasi sendiri dan membawa nip sebagai penghubung ke pegawai. Pada tahap ini nama_divisi, nama_jabatan, golongan, kelas_bpjs, dan tarif_per_orang masih tersimpan langsung pada PEGAWAI.
+Tabel 3. Relasi hasil 1NF
+Relasi | Atribut | Kunci
+PEGAWAI | nip, nama, jenis_kelamin, tanggal_lahir, pendidikan_terakhir, tanggal_mulai_kerja, status_pernikahan, nama_divisi, nama_jabatan, golongan, kelas_bpjs, tarif_per_orang | nip
+KELUARGA | nip, nama_keluarga, hubungan, no_hp_kepala | nip + nama_keluarga
+RIWAYAT_KELUARGA | nip, nama_keluarga, tanggal_perubahan, jenis_perubahan, keterangan | nip + nama_keluarga + tanggal_perubahan
+PREMI_BULANAN | nip, periode, jumlah_tanggungan, total_premi, subsidi_perusahaan, potongan_pegawai, biaya_tambahan, potongan_bpjs, potongan_selisih_rs, total_potongan | nip + periode
+TAGIHAN_RS | nip, nama_rs, total_tagihan, ditanggung_bpjs, selisih_biaya, status_bayar | id_tagihan (kunci buatan)
+KLAIM_EXCEPTION | nip, jenis_klaim, jumlah_biaya, status_persetujuan, penanggung_jawab | id_klaim (kunci buatan)
+NAIK_KELAS | nip, kelas_asal, kelas_tujuan, alasan, selisih_tarif, penanggung_selisih | id_naik_kelas (kunci buatan)
+Tagihan RS, klaim, dan pengajuan naik kelas tidak punya atribut alami yang unik, sehingga masing-masing diberi kunci buatan.
+2.3 Bentuk Normal Kedua (2NF)
+Syarat 2NF adalah relasi sudah 1NF dan setiap atribut bukan kunci bergantung pada seluruh kunci, bukan hanya sebagian. Pemeriksaan hanya relevan pada relasi dengan kunci gabungan.
+Tabel 4. Pemeriksaan 2NF
+Relasi | Temuan | Penyelesaian
+KELUARGA (nip + nama_keluarga) | no_hp_kepala hanya bergantung pada nip, bukan pada anggota keluarga | no_hp dipindah ke PEGAWAI
+KELUARGA dan RIWAYAT_KELUARGA | Kunci gabungan (nip + nama_keluarga) panjang dan nama dapat berulang | Diganti kunci tunggal id_keluarga; riwayat memakai id_riwayat dan id_keluarga
+PREMI_BULANAN (nip + periode) | Seluruh atribut bergantung pada nip dan periode sekaligus, sudah 2NF | Diberi kunci tunggal id_bpjs; kombinasi nip + periode dibuat unik
+PEGAWAI, TAGIHAN_RS, KLAIM_EXCEPTION, NAIK_KELAS | Kunci tunggal, tidak ada ketergantungan parsial | Tidak berubah
+2.4 Bentuk Normal Ketiga (3NF)
+Syarat 3NF adalah relasi sudah 2NF dan tidak ada atribut bukan kunci yang bergantung pada atribut bukan kunci lain (ketergantungan transitif).
+Tabel 5. Ketergantungan transitif dan penyelesaiannya
+Ketergantungan | Masalah | Penyelesaian
+PEGAWAI: nip → nama_divisi | nama_divisi ditentukan oleh divisi, bukan langsung oleh pegawai | Tabel DIVISI (id_divisi, nama_divisi); PEGAWAI menyimpan id_divisi
+PEGAWAI: nip → nama_jabatan | nama_jabatan ditentukan oleh jabatan | Tabel JABATAN; PEGAWAI menyimpan id_jabatan
+PEGAWAI: nip → golongan → kelas_bpjs | kelas_bpjs ditentukan oleh golongan | Tabel GOLONGAN_KELAS; PEGAWAI menyimpan id_golongan
+GOLONGAN_KELAS: golongan → kelas_bpjs → tarif_per_orang | tarif_per_orang ditentukan oleh kelas, bukan golongan | Tabel TARIF_KELAS (id_tarif, kelas_bpjs, tarif_per_orang); GOLONGAN_KELAS menyimpan id_tarif. Kolom kelas_bpjs dihapus dari GOLONGAN_KELAS karena sudah ditentukan oleh id_tarif
+POTONGAN_GAJI: nip dan periode | nip dan periode sudah dimiliki tabel BPJS dan tidak perlu disimpan dua kali | POTONGAN_GAJI menyimpan id_bpjs sebagai FK
+Setelah penyelesaian ini, setiap penentu (determinan) pada seluruh tabel adalah kunci kandidat, sehingga tabel juga memenuhi BCNF.
+Catatan atribut turunan. Beberapa atribut dapat dihitung dari atribut lain: total_premi, subsidi_perusahaan, potongan_pegawai, selisih_biaya, selisih_tarif, dan total_potongan. Secara ketat atribut turunan melanggar 3NF. Atribut ini tetap disimpan sebagai catatan nilai pada periode terjadinya (snapshot), karena tarif dan persentase pembagian 60/40 dapat berubah, sedangkan laporan O4, O8, dan Slip Gaji Final harus tetap sama ketika dicetak ulang. Aplikasi wajib menghitung nilai ini dari sumbernya saat data dicatat.
+3. Struktur Akhir Tabel Setelah Normalisasi
+Berikut atribut, tipe data, PK, dan FK tiap tabel setelah normalisasi. Tipe data bersifat usulan dan dapat disesuaikan dengan DBMS yang dipakai. Jumlah tabel tetap 12.
+Tabel 6. DIVISI
+Atribut | Tipe Data | Kunci | Keterangan
+id_divisi | INT | PK | Kode divisi
+nama_divisi | VARCHAR(50) |  | Nama divisi
+Tabel 7. JABATAN
+Atribut | Tipe Data | Kunci | Keterangan
+id_jabatan | INT | PK | Kode jabatan
+nama_jabatan | VARCHAR(50) |  | Nama jabatan
+Tabel 8. TARIF_KELAS
+Atribut | Tipe Data | Kunci | Keterangan
+id_tarif | INT | PK | Kode tarif
+kelas_bpjs | TINYINT | Unik | Kelas BPJS (1, 2, atau 3)
+tarif_per_orang | DECIMAL(12,2) |  | Tarif premi per orang per bulan
+Tabel 9. GOLONGAN_KELAS
+Atribut | Tipe Data | Kunci | Keterangan
+id_golongan | INT | PK | Kode golongan
+nama_golongan | VARCHAR(30) |  | Nama golongan (atribut tambahan)
+id_tarif | INT | FK | Mengacu ke TARIF_KELAS.id_tarif
+Tabel 10. PEGAWAI
+Atribut | Tipe Data | Kunci | Keterangan
+nip | VARCHAR(20) | PK | Nomor induk pegawai
+nama | VARCHAR(100) |  | Nama lengkap
+jenis_kelamin | CHAR(1) |  | L atau P
+tanggal_lahir | DATE |  | 
+pendidikan_terakhir | VARCHAR(20) |  | 
+tanggal_mulai_kerja | DATE |  | 
+status_pernikahan | VARCHAR(20) |  | Menikah, belum menikah, cerai
+no_hp | VARCHAR(15) |  | Dipindah dari KELUARGA.no_hp_kepala
+id_divisi | INT | FK | Mengacu ke DIVISI.id_divisi
+id_jabatan | INT | FK | Mengacu ke JABATAN.id_jabatan
+id_golongan | INT | FK | Mengacu ke GOLONGAN_KELAS.id_golongan
+Tabel 11. KELUARGA
+Atribut | Tipe Data | Kunci | Keterangan
+id_keluarga | INT | PK | Kode anggota keluarga
+nip | VARCHAR(20) | FK | Mengacu ke PEGAWAI.nip
+nama | VARCHAR(100) |  | Nama anggota keluarga
+hubungan | VARCHAR(20) |  | Pasangan atau anak
+status_aktif | BOOLEAN |  | Dihitung sebagai tanggungan atau tidak (atribut tambahan)
+Tabel 12. RIWAYAT_KELUARGA
+Atribut | Tipe Data | Kunci | Keterangan
+id_riwayat | INT | PK | Kode catatan perubahan
+id_keluarga | INT | FK | Mengacu ke KELUARGA.id_keluarga
+jenis_perubahan | VARCHAR(30) |  | Misalnya kelahiran, cerai, meninggal
+tanggal_perubahan | DATE |  | Tanggal efektif perubahan
+keterangan | TEXT |  | 
+Tabel 13. BPJS
+Atribut | Tipe Data | Kunci | Keterangan
+id_bpjs | INT | PK | Kode premi bulanan
+nip | VARCHAR(20) | FK | Mengacu ke PEGAWAI.nip; bersama periode bersifat unik
+periode | CHAR(7) |  | Bulan premi, format YYYY-MM
+kelas_bpjs | TINYINT |  | Kelas yang berlaku pada periode tersebut
+jumlah_tanggungan | INT |  | Pegawai ditambah anggota keluarga aktif
+total_premi | DECIMAL(15,2) |  | Jumlah tanggungan dikali tarif
+subsidi_perusahaan | DECIMAL(15,2) |  | 60% dari total premi
+potongan_pegawai | DECIMAL(15,2) |  | 40% dari total premi
+biaya_tambahan | DECIMAL(15,2) |  | Biaya di luar premi rutin
+Tabel 14. POTONGAN_GAJI
+Atribut | Tipe Data | Kunci | Keterangan
+id_potongan | INT | PK | Kode potongan
+id_bpjs | INT | FK, Unik | Mengacu ke BPJS.id_bpjs; satu potongan per premi bulanan
+potongan_bpjs | DECIMAL(15,2) |  | Potongan 40% premi
+potongan_selisih_rs | DECIMAL(15,2) |  | Potongan dari selisih tagihan RS
+total_potongan | DECIMAL(15,2) |  | Dasar Slip Gaji Final
+Tabel 15. TAGIHAN_RS
+Atribut | Tipe Data | Kunci | Keterangan
+id_tagihan | INT | PK | Kode tagihan
+nip | VARCHAR(20) | FK | Mengacu ke PEGAWAI.nip
+nama_rs | VARCHAR(100) |  | Rumah sakit penagih
+total_tagihan | DECIMAL(15,2) |  | 
+ditanggung_bpjs | DECIMAL(15,2) |  | Bagian yang dicover BPJS
+selisih_biaya | DECIMAL(15,2) |  | Total tagihan dikurangi bagian BPJS
+status_bayar | VARCHAR(20) |  | Belum bayar, sebagian, lunas
+Tabel 16. KLAIM_EXCEPTION
+Atribut | Tipe Data | Kunci | Keterangan
+id_klaim | INT | PK | Kode klaim
+nip | VARCHAR(20) | FK | Mengacu ke PEGAWAI.nip
+jenis_klaim | VARCHAR(50) |  | Obat atau layanan di luar tanggungan
+jumlah_biaya | DECIMAL(15,2) |  | 
+status_persetujuan | VARCHAR(30) |  | Disetujui, ditanggung pegawai, negosiasi
+penanggung_jawab | VARCHAR(30) |  | Perusahaan atau pegawai
+Tabel 17. NAIK_KELAS
+Atribut | Tipe Data | Kunci | Keterangan
+id_naik_kelas | INT | PK | Kode pengajuan
+nip | VARCHAR(20) | FK | Mengacu ke PEGAWAI.nip
+kelas_asal | TINYINT |  | Kelas hak pegawai
+kelas_tujuan | TINYINT |  | Kelas yang ditempati
+alasan | VARCHAR(30) |  | Permintaan sendiri atau darurat
+selisih_tarif | DECIMAL(15,2) |  | Selisih biaya antar kelas
+penanggung_selisih | VARCHAR(30) |  | Pegawai atau perusahaan
+4. Relasi Antar Tabel
+Relasi berikut menjadi dasar penggambaran ERD. Tanda 1 : N berarti satu baris di tabel induk dapat memiliki banyak baris di tabel anak.
+Tabel 18. Relasi dan kardinalitas
+Tabel Induk | Tabel Anak | Kardinalitas | Kolom FK
+DIVISI | PEGAWAI | 1 : N | PEGAWAI.id_divisi
+JABATAN | PEGAWAI | 1 : N | PEGAWAI.id_jabatan
+GOLONGAN_KELAS | PEGAWAI | 1 : N | PEGAWAI.id_golongan
+TARIF_KELAS | GOLONGAN_KELAS | 1 : N | GOLONGAN_KELAS.id_tarif
+PEGAWAI | KELUARGA | 1 : N | KELUARGA.nip
+KELUARGA | RIWAYAT_KELUARGA | 1 : N | RIWAYAT_KELUARGA.id_keluarga
+PEGAWAI | BPJS | 1 : N | BPJS.nip
+BPJS | POTONGAN_GAJI | 1 : 1 | POTONGAN_GAJI.id_bpjs
+PEGAWAI | TAGIHAN_RS | 1 : N | TAGIHAN_RS.nip
+PEGAWAI | KLAIM_EXCEPTION | 1 : N | KLAIM_EXCEPTION.nip
+PEGAWAI | NAIK_KELAS | 1 : N | NAIK_KELAS.nip
+5. Perubahan terhadap ERD Awal
+Normalisasi menghasilkan struktur yang hampir sama dengan ERD pada Bagian 6 laporan. Perubahan yang perlu disesuaikan pada gambar ERD adalah sebagai berikut.
+Tabel 19. Perubahan terhadap ERD awal
+No | Perubahan | Alasan
+1 | no_hp_kepala dipindah dari KELUARGA ke PEGAWAI sebagai no_hp | Nomor HP milik pegawai, bukan anggota keluarga (2NF)
+2 | kelas_bpjs dihapus dari GOLONGAN_KELAS | Sudah ditentukan oleh id_tarif sehingga dobel (3NF)
+3 | POTONGAN_GAJI diberi FK id_bpjs, relasi BPJS ke POTONGAN_GAJI (1 : 1) ditambahkan | Pada ERD awal tabel ini belum terhubung ke tabel lain; nip dan periode cukup ditelusuri lewat BPJS (3NF)
+4 | Relasi TARIF_KELAS ke GOLONGAN_KELAS menjadi 1 : N, bukan satu-satu | FK id_tarif berada di GOLONGAN_KELAS, dan satu tarif kelas dipakai banyak golongan
+5 | Atribut nama_golongan ditambahkan ke GOLONGAN_KELAS | Golongan perlu nama agar dapat dibaca pada SK Golongan
+6 | Atribut status_aktif ditambahkan ke KELUARGA | Dibutuhkan untuk menghitung tanggungan aktif saat ada cerai atau anggota meninggal
+6. Entity Relationship Diagram (ERD)
+Gambar 1 menampilkan ERD hasil normalisasi dengan 12 tabel. Kotak adalah tabel, PK dan FK ditandai pada kolom kiri, dan garis menunjukkan hubungan antar tabel. Dua garis pendek berarti tepat satu, sedangkan kaki ayam dengan lingkaran berarti nol, satu, atau banyak. Warna kotak membedakan kelompok: biru untuk data referensi, oranye untuk pegawai, hijau untuk keluarga, kuning untuk premi dan potongan, ungu untuk kasus khusus.
+Gambar 1. ERD sistem pembayaran premi BPJS Kesehatan karyawan

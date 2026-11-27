@@ -1,0 +1,108 @@
+Perancangan Sistem Informasi
+Pembayaran Premi BPJS Kesehatan Karyawan
+Tugas ini disusun untuk memenuhi tugas mata kuliah Analisis dan Perancangan Sistem Informasi
+Dosen Pengampu: 
+Dr. Erdisna, S.Kom., M.Kom.  
+Disusun Oleh:
+Ahmad Naufal Azzuhdi24343029
+Bunga Indah 24343003 
+Duta Fanroza24343005
+Firnanda Rizki Pratama. Mt24343008
+PROGRAM STUDI INFORMATIKADEPARTEMEN ELEKTRONIKA
+FAKULTAS TEKNIK
+UNIVERSITAS NEGERI PADANG
+2026
+DAFTAR ISI
+1. Pendahuluan2
+2. Struktur Basis Data3
+3. Aturan Bisnis dan Perhitungan Premi6
+4. Alur Proses Sistem Berjalan (As-Is)8
+5. Analisis Risiko dan Skenario Khusus11
+6. Usulan Perbaikan Sistem (To-Be)13
+7. Tugas yang Harus Dikerjakan16
+8. Output Akhir Proyek17
+9. Penutup23
+1. Pendahuluan
+1.1 Latar Belakang
+Setiap pegawai tetap sebuah perusahaan beserta anggota keluarganya (pasangan dan anak) wajib terdaftar sebagai peserta BPJS Kesehatan. Selama ini, perusahaan sudah memiliki dua sumber data utama, yaitu data pegawai (nama, golongan, divisi, gaji) dan data keluarga (pasangan dan anak dari masing-masing pegawai). Namun, proses perhitungan premi BPJS, penentuan kelas layanan, pembagian beban pembayaran antara perusahaan dan pegawai, hingga pelaporan pembayaran ke pihak BPJS masih dilakukan tanpa sistem yang terintegrasi.
+Kondisi ini menimbulkan beberapa kesulitan, di antaranya: perhitungan jumlah tanggungan keluarga yang dilakukan secara manual sehingga rawan kesalahan, tidak adanya riwayat pembayaran premi yang terdokumentasi dengan rapi per pegawai maupun per divisi, serta minimnya antisipasi terhadap kasus-kasus khusus seperti kelahiran anak, naik kelas rawat inap, atau tagihan susulan dari rumah sakit. Oleh karena itu, diperlukan sebuah sistem informasi yang mampu menghitung, mencatat, dan melaporkan seluruh proses pembayaran premi BPJS secara otomatis dan terintegrasi dengan data pegawai dan data keluarga yang sudah ada.
+1.2 Tujuan
+Mengintegrasikan data pegawai dan data keluarga untuk keperluan perhitungan premi BPJS Kesehatan.
+Mengotomatiskan penentuan kelas BPJS berdasarkan golongan pegawai.
+Menghitung secara otomatis pembagian beban premi antara subsidi perusahaan (60%) dan potongan gaji pegawai (40%).
+Menyediakan laporan pembayaran premi yang terstruktur, baik per divisi maupun secara keseluruhan perusahaan.
+Mengantisipasi dan menyediakan mekanisme penanganan untuk skenario khusus atau kasus di luar perhitungan premi rutin.
+1.3 Ruang Lingkup
+Ruang lingkup sistem ini mencakup pengelolaan data tiga entitas utama (pegawai, keluarga, dan BPJS), perhitungan premi bulanan, pembagian beban pembayaran, serta pelaporan. Sistem ini tidak mencakup proses klaim medis ke rumah sakit secara langsung, karena hal tersebut ditangani oleh pihak BPJS Kesehatan; sistem hanya mencatat dan merekonsiliasi data terkait tagihan yang berdampak pada potongan gaji pegawai.
+4. Alur Proses Sistem Berjalan (As-Is)
+Berikut tahapan proses perhitungan dan pembayaran premi BPJS pada kondisi saat ini, sebagaimana digambarkan pada Gambar 2:
+Gambar 2. Alur proses sistem berjalan (as-is)
+Mengambil data pegawai dan data keluarga sebagai sumber data awal. Aktor yang terlibat adalah bagian HRD yang mengelola kedua data tersebut.
+Menghitung jumlah tanggungan keluarga, yaitu pegawai itu sendiri ditambah pasangan (istri/suami) dan anak-anak yang tercatat.
+Menentukan kelas BPJS berdasarkan golongan pegawai, mengikuti aturan pada bagian 3.1.
+Menghitung total premi bulanan dengan mengalikan jumlah tanggungan dengan tarif sesuai kelas BPJS.
+Membagi total premi menjadi 60% subsidi perusahaan dan 40% potongan gaji pegawai.
+Membayarkan total premi seluruh pegawai ke pihak BPJS Kesehatan setiap bulan secara di muka, sebelum tanggal jatuh tempo.
+Menyusun laporan pembayaran premi per divisi, kemudian merekapnya menjadi laporan total pembayaran seluruh perusahaan.
+Alur ini bersifat linear dan hanya menangani kondisi normal atau rutin setiap bulan. Alur ini belum memiliki mekanisme untuk menangani perubahan data di tengah periode berjalan (misalnya kelahiran anak) maupun kasus-kasus pengecualian yang dijabarkan pada bagian berikutnya.
+4.1. Bagan Alir Dokumen / Aliran Sistem Informasi (ASI)
+Selain digambarkan sebagai diagram proses pada Gambar 2, alur yang sama juga disusun dalam notasi baku Aliran Sistem Informasi (ASI) atau bagan alir dokumen, yang memperlihatkan perpindahan dokumen fisik antar pihak (swimlane), bukan hanya urutan kegiatan. Notasi ini umum dipakai dalam dokumen analisis dan perancangan sistem karena memperjelas siapa mengirim dokumen apa kepada siapa, serta di mana dokumen tersebut diarsipkan.
+Tiga pihak yang terlibat (digambarkan sebagai tiga jalur/lane) adalah:
+Pegawai — sumber data pendaftaran, golongan, gaji, dan biaya tambahan BPJS.
+Admin / Bagian SDM-BPJS — mencatat, menghitung, dan menyusun seluruh laporan premi.
+Pimpinan Perusahaan (Manajemen) — menerima dan mengarsipkan setiap laporan sebagai bahan pengawasan dan dasar pembayaran ke BPJS Kesehatan.
+Keterangan simbol yang digunakan pada Gambar 2a:
+Simbol | Arti
+Dokumen (kotak bertepi bergelombang) | Dokumen fisik atau cetak, misalnya formulir, slip gaji, atau laporan
+Persegi panjang | Proses pencatatan atau perhitungan yang dilakukan Admin/SDM-BPJS
+Segi lima kecil bernomor | Penanda/referensi laporan, dipakai untuk menelusuri dokumen pada tahap selanjutnya
+Segitiga terbalik | Dokumen diarsipkan secara permanen oleh pihak penerima
+Dibandingkan Gambar 2, bagan ini menambahkan dua hal penting: pemisahan yang jelas antara data golongan (dasar penentuan kelas BPJS) dan data gaji bulanan (dasar potongan 40%) sebagai dua dokumen sumber yang terpisah, serta tahap akhir “Hitung Total Premi Bulan Ini” yang menghasilkan laporan total premi untuk diarsipkan pimpinan sebagai dasar pembayaran ke BPJS Kesehatan.
+5. Analisis Risiko dan Skenario Khusus
+Bagian ini menganalisis kemungkinan permasalahan yang dapat terjadi pada alur proses saat ini. Setiap skenario dijelaskan beserta penyebab dan dampaknya apabila tidak diantisipasi oleh sistem.
+5.1 Perubahan Anggota Keluarga
+Anggota keluarga pegawai bersifat dinamis: anak dapat lahir, pegawai dapat bercerai, atau anggota keluarga dapat meninggal dunia. Jika Tabel Keluarga tidak diperbarui secara berkala, jumlah tanggungan yang dihitung sistem akan menjadi tidak akurat, sehingga premi yang dibayarkan bisa lebih rendah (merugikan BPJS/perusahaan) atau lebih tinggi (merugikan pegawai) dari seharusnya.
+5.2 Bayi Baru Lahir
+Begitu seorang bayi lahir, ia langsung menjadi individu terpisah yang membutuhkan pendaftaran BPJS tersendiri. Proses pendaftaran ini membutuhkan waktu administratif, sehingga ada kemungkinan bayi belum tercatat di Tabel Keluarga maupun terdaftar di BPJS pada saat dibutuhkan, misalnya ketika bayi tersebut memerlukan perawatan segera setelah lahir.
+5.3 Kasus Persalinan Bermasalah
+Pada kasus persalinan dengan komplikasi, ibu dan bayi berpotensi sama-sama membutuhkan perawatan intensif, misalnya bayi yang harus masuk inkubator karena berat lahir rendah. Biaya perawatan intensif semacam ini cenderung tinggi dan tidak selalu otomatis ditanggung penuh oleh BPJS, terutama untuk bayi yang status kepesertaannya baru saja didaftarkan.
+5.4 Ketidakmampuan Membayar Biaya di Luar Tanggungan BPJS
+Terdapat kemungkinan pegawai tidak memiliki biaya untuk menutupi selisih atau kekurangan yang tidak ditanggung BPJS. Tanpa mekanisme eskalasi yang jelas ke bagian BPJS internal perusahaan atau HRD, kasus ini berpotensi menimbulkan tunggakan atau sengketa penagihan.
+5.5 Rujukan Antar Kota atau Antar Rumah Sakit
+Pasien yang kondisinya tidak dapat ditangani di fasilitas kesehatan setempat mungkin perlu dirujuk ke kota lain (misalnya dari Padang ke Jakarta). Sistem perlu memperjelas bagaimana proses pertanggungan dan penagihan biaya rujukan tersebut, termasuk potensi biaya tambahan seperti transportasi medis.
+5.6 Kelas Rawat Penuh
+Skenario ini memiliki dua kondisi yang harus dibedakan secara tegas oleh sistem, karena konsekuensi pembiayaannya berbeda:
+Naik kelas atas permintaan pasien sendiri: pasien atau keluarganya secara sukarela meminta kamar dengan kelas lebih tinggi dari haknya. Selisih biaya per hari antara kelas yang diminta dan kelas hak pegawai ditagihkan dan dipotong dari gaji.
+Naik kelas karena kondisi darurat dan kelas sesuai hak sedang penuh: pasien ditempatkan di kelas yang lebih tinggi bukan atas kemauannya, melainkan karena tidak ada pilihan lain dalam kondisi darurat. Pada kondisi ini, selisih biaya tidak boleh dibebankan kepada pegawai.
+5.7 Layanan atau Obat di Luar Tanggungan BPJS Saat Kondisi Darurat
+Dalam kondisi darurat atau tindakan operasi mendesak, dokter dapat memberikan obat atau layanan yang tidak ditanggung BPJS tanpa sempat meminta persetujuan pasien terlebih dahulu, karena situasi tidak memungkinkan. Tagihan atas layanan tersebut baru muncul setelah pasien keluar dari rumah sakit, sehingga status tanggung jawab pembayarannya perlu diperjelas sejak awal melalui kebijakan perusahaan.
+5.8 Penagihan Setelah Pasien Pulang
+Berbeda dengan prinsip pembayaran premi yang dilakukan di muka, tagihan biaya perawatan justru ditagihkan oleh rumah sakit kepada BPJS setelah pasien keluar dari perawatan, baik dalam kondisi sembuh maupun meninggal dunia. Sistem perlu menyediakan mekanisme untuk mencatat dan merekonsiliasi tagihan susulan semacam ini, khususnya bila ada bagian yang berdampak pada potongan gaji pegawai.
+5.9 Ringkasan Skenario
+No | Skenario | Dampak Utama Jika Tidak Diantisipasi
+1 | Perubahan anggota keluarga | Jumlah tanggungan dan premi tidak akurat
+2 | Bayi baru lahir | Bayi belum terdaftar BPJS saat dibutuhkan
+3 | Persalinan bermasalah | Biaya perawatan intensif tidak tercakup
+4 | Ketidakmampuan membayar | Tunggakan atau sengketa penagihan
+5 | Rujukan antar kota | Proses dan biaya rujukan tidak jelas
+6 | Kelas rawat penuh | Salah membebankan biaya ke pegawai
+7 | Layanan di luar tanggungan saat darurat | Tagihan mendadak tanpa persetujuan awal
+8 | Penagihan setelah pasien pulang | Tidak ada rekonsiliasi dengan potongan gaji
+6. Usulan Perbaikan Sistem (To-Be)
+Untuk mengatasi seluruh skenario pada bagian 5, sistem baru yang diusulkan menambahkan lima modul pendukung ke alur proses yang sudah ada, seperti digambarkan pada Gambar 3.
+Gambar 3. Alur proses sistem usulan (to-be) dengan modul tambahan
+Modul Tambahan | Fungsi Utama | Skenario yang Diatasi
+Update data keluarga | Mencatat penambahan anak, perubahan status pasangan, atau anggota yang meninggal secara berkala | 5.1 Perubahan anggota keluarga
+Pendaftaran bayi baru lahir | Mempercepat pendaftaran BPJS begitu data kelahiran diterima dari rumah sakit atau HRD | 5.2, 5.3
+Klaim & exception di luar tanggungan | Mencatat biaya di luar tanggungan BPJS beserta status persetujuan dan sumber pembiayaannya | 5.4, 5.7
+Approval naik kelas | Membedakan kasus naik kelas atas permintaan sendiri dan kondisi darurat/kelas penuh, serta menentukan pihak yang menanggung selisih biaya | 5.6
+Rekonsiliasi tagihan susulan RS | Mencocokkan tagihan yang muncul setelah pasien pulang dengan data potongan gaji periode terkait | 5.5, 5.8
+6.1 Penjelasan Tiap Modul
+Modul update data keluarga memungkinkan HRD memperbarui status anggota keluarga kapan saja, dengan jejak riwayat perubahan (audit trail) tanggal efektif, sehingga perhitungan premi bulan berjalan tetap akurat.
+Modul pendaftaran bayi baru lahir terhubung dengan proses administrasi rumah sakit atau laporan HRD, dengan target pendaftaran BPJS dalam batas waktu tertentu (misalnya maksimal 14 hari sejak kelahiran) agar perlindungan tetap berlaku.
+Modul klaim dan exception menampung seluruh biaya yang tidak masuk perhitungan premi rutin, lengkap dengan status persetujuan (disetujui perusahaan, ditanggung pegawai, atau dalam proses negosiasi).
+Modul approval naik kelas mewajibkan pencatatan alasan naik kelas (permintaan sendiri atau kondisi darurat) oleh pihak rumah sakit, sebagai dasar keputusan apakah selisih biaya dibebankan ke pegawai.
+Modul rekonsiliasi tagihan susulan mencocokkan tagihan yang diterima setelah pasien pulang dengan data pegawai terkait, dan menentukan apakah tagihan tersebut memerlukan potongan gaji tambahan pada periode berikutnya.
+Dengan tambahan kelima modul ini, sistem tidak lagi hanya menangani kondisi rutin bulanan, tetapi juga memiliki jalur penanganan yang jelas untuk kasus-kasus pengecualian, sehingga mengurangi risiko sengketa maupun kesalahan pembebanan biaya.
+9. Penutup
+Dokumen ini menjadi dasar bagi tahap perancangan basis data dan pengembangan sistem selanjutnya. Dengan struktur data yang jelas, aturan bisnis yang terukur, serta antisipasi terhadap skenario khusus, sistem informasi pembayaran premi BPJS Kesehatan karyawan diharapkan dapat berjalan lebih akurat, transparan, dan mudah diaudit dibandingkan proses manual yang berjalan saat ini.

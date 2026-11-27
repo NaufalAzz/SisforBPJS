@@ -1,0 +1,200 @@
+7. Perancangan Input dan Output
+Sistem Informasi Pembayaran Premi BPJS Kesehatan Karyawan
+Perancangan input dan output bertujuan menetapkan bentuk masukan, proses pengolahan, dan keluaran informasi yang digunakan oleh Admin/Bagian SDM-BPJS serta pimpinan perusahaan. Rancangan mengacu pada ASI sistem usulan (To-Be) dan 12 tabel hasil normalisasi basis data.
+7.1 Identifikasi dokumen input dan output
+Kode | Rancangan input | Keluaran terkait
+I-01 | Master divisi, jabatan, golongan dan tarif | O-01, O-02, O-04
+I-02 | Formulir data pegawai | O-01, O-02
+I-03 | Formulir data keluarga | O-01, O-04
+I-04 | Formulir perubahan keluarga / bayi baru lahir | O-03, O-04
+I-05 | Form proses premi bulanan | O-04, O-08, O-09
+I-06 | Formulir klaim exception | O-05
+I-07 | Formulir pengajuan naik kelas | O-06
+I-08 | Formulir rekonsiliasi tagihan RS | O-07, O-08
+I-09 | Form finalisasi potongan dan slip gaji | O-08, Slip Gaji Final
+Kode I-01–I-09 dan O-01–O-09 merupakan penomoran usulan. Dokumen basis data menyebut O1–O9, tetapi tidak menyediakan daftar judul lengkap ASI baru. Penomoran perlu dicocokkan saat ASI baru tersedia.
+7.2 Ketentuan rancangan
+Input berupa data sumber yang dimasukkan atau dipilih Admin. Nilai hasil perhitungan tampil otomatis dan tidak diubah secara manual. Output berupa laporan cetak atau ekspor yang memuat identitas perusahaan, judul, periode/tanggal, data rinci, total jika relevan, dan pengesahan.
+Seluruh nama, perusahaan, tarif, golongan, dan angka pada contoh berikut adalah data simulasi, bukan tarif atau ketentuan resmi BPJS. Pembagian premi 60% : 40% mengikuti aturan bisnis tugas. Contoh periode: November 2026.
+Acuan: Rancangan Sistem Informasi BPJS, bagian 4–6; Laporan Perancangan Basis Data SI BPJS, bagian 2–4.
+7.3 Rancangan Input
+Formulir berikut merupakan rancangan tampilan dengan contoh isian. ID internal dihasilkan sistem kecuali NIP; pilihan referensi menampilkan nama dan menyimpan kunci terkait.
+I-01  Form Master Referensi
+Sumber: SK golongan dan data referensi perusahaan; DIVISI, JABATAN, GOLONGAN_KELAS, TARIF_KELAS.
+Isian / kontrol | Contoh nilai | Isian / kontrol | Contoh nilai
+Nama divisi | Operasional | Nama jabatan | Staf
+Nama golongan | G1 | Kelas BPJS | 2  (pilihan)
+Tarif per orang | Rp 100.000 | Kode tarif | Otomatis
+Tombol: Simpan • Ubah • Batal  |  Kelas unik; tarif tidak negatif. Setiap golongan memilih satu tarif.
+I-02  Form Data Pegawai
+Sumber: Form pendaftaran / SK kepegawaian; PEGAWAI.
+Isian / kontrol | Contoh nilai | Isian / kontrol | Contoh nilai
+NIP | PG001 | Nama lengkap | Raka Pratama
+Jenis kelamin | L | Tanggal lahir | 12-04-1995
+Pendidikan | S1 | Mulai kerja | 01-08-2020
+Status pernikahan | Menikah | No. HP | 08xx-xxxx-0001
+Divisi | Operasional ▾ | Jabatan | Staf ▾
+Golongan | G1 ▾ | Kelas BPJS | 2 (otomatis)
+Tombol: Simpan • Ubah • Batal  |  NIP unik, referensi wajib valid.
+I-03  Form Data Keluarga
+Sumber: Form pendaftaran keluarga; KELUARGA.
+Isian / kontrol | Contoh nilai | Isian / kontrol | Contoh nilai
+NIP pegawai | PG001 ▾ | Nama pegawai | Raka Pratama (otomatis)
+Nama keluarga | Dina Pratama | Hubungan | Pasangan ▾
+Status aktif | Aktif ▾ | ID keluarga | Otomatis
+Tombol: Tambah • Simpan • Batal  |  NIP harus terdaftar; anggota aktif dihitung sebagai tanggungan.
+I-04  Form Perubahan Keluarga / Bayi Baru Lahir
+Sumber: Laporan pegawai/HRD/RS; KELUARGA, RIWAYAT_KELUARGA.
+Isian / kontrol | Contoh nilai | Isian / kontrol | Contoh nilai
+NIP pegawai | PG001 ▾ | Nama anggota | Arka Pratama
+Hubungan | Anak ▾ | Jenis perubahan | Kelahiran ▾
+Tanggal efektif | 03-11-2026 | Status aktif baru | Aktif
+Keterangan | Penambahan anak | ID riwayat | Otomatis
+Tombol: Simpan Perubahan • Batal  |  Simpan riwayat dan ubah status keluarga; tanggal efektif menjadi dasar hitung.
+Catatan: modul bayi baru lahir mencatat kelahiran; status dan nomor pendaftaran BPJS resmi belum tersedia pada struktur tabel saat ini.
+7.3 Rancangan Input (lanjutan)
+I-05  Form Proses Premi Bulanan
+Sumber: Data pegawai, keluarga aktif dan tarif; BPJS.
+Isian / kontrol | Contoh nilai | Isian / kontrol | Contoh nilai
+Periode | 2026-11 ▾ | NIP pegawai | PG001 ▾
+Kelas BPJS | 2 (otomatis) | Jumlah peserta | 3 (otomatis)
+Tarif per orang | Rp 100.000 (otomatis) | Premi rutin | Rp 300.000 (otomatis)
+Subsidi 60% | Rp 180.000 (otomatis) | Potongan 40% | Rp 120.000 (otomatis)
+Biaya tambahan | Rp 450.000 (rekap) | ID BPJS | Otomatis
+Tombol: Hitung • Simpan • Batal  |  Satu NIP dan periode hanya memiliki satu data premi.
+I-06  Form Klaim Exception
+Sumber: Dokumen biaya di luar tanggungan; KLAIM_EXCEPTION.
+Isian / kontrol | Contoh nilai | Isian / kontrol | Contoh nilai
+NIP | PG001 ▾ | Jenis klaim | Obat di luar tanggungan
+Jumlah biaya | Rp 150.000 | Status persetujuan | Disetujui ▾
+Penanggung jawab | Perusahaan ▾ | ID klaim | Otomatis
+Tombol: Simpan • Ubah • Batal  |  Biaya tidak negatif; keputusan pembebanan harus jelas.
+I-07  Form Pengajuan Naik Kelas
+Sumber: Dokumen naik kelas dari RS; NAIK_KELAS.
+Isian / kontrol | Contoh nilai | Isian / kontrol | Contoh nilai
+NIP | PG001 ▾ | Kelas asal | 2
+Kelas tujuan | 1 ▾ | Alasan | Darurat / kelas penuh ▾
+Selisih tarif | Rp 100.000 | Penanggung selisih | Perusahaan ▾
+ID naik kelas | Otomatis |  | 
+Tombol: Simpan • Ubah • Batal  |  Kelas tujuan lebih tinggi; darurat tidak dibebankan ke pegawai (aturan tugas).
+I-08  Form Rekonsiliasi Tagihan Rumah Sakit
+Sumber: Tagihan susulan RS; TAGIHAN_RS.
+Isian / kontrol | Contoh nilai | Isian / kontrol | Contoh nilai
+NIP | PG001 ▾ | Nama RS | RS Contoh
+Total tagihan | Rp 1.500.000 | Ditanggung BPJS | Rp 1.300.000
+Selisih biaya | Rp 200.000 (otomatis) | Status bayar | Belum bayar ▾
+ID tagihan | Otomatis |  | 
+Tombol: Hitung • Simpan • Batal  |  Bagian BPJS tidak melebihi total tagihan.
+I-09  Form Finalisasi Potongan Gaji
+Sumber: BPJS, POTONGAN_GAJI, slip gaji pokok eksternal.
+Isian / kontrol | Contoh nilai | Isian / kontrol | Contoh nilai
+NIP / periode | PG001 / 2026-11 | Potongan BPJS | Rp 120.000 (otomatis)
+Selisih RS disetujui | Rp 200.000 | Total potongan | Rp 320.000 (otomatis)
+Gaji pokok eksternal* | Rp 5.000.000 | Gaji setelah BPJS* | Rp 4.680.000
+Tombol: Finalisasi • Cetak • Batal  |  Satu potongan per ID BPJS; pastikan biaya tidak dihitung ganda.
+*Data gaji pokok berasal dari slip gaji eksternal, bukan atribut yang tersedia pada 12 tabel.
+7.4 Rancangan Output
+Seluruh output berikut adalah contoh format cetak, bukan keluaran dari program yang telah berjalan. Admin SDM-BPJS menyusun laporan untuk pimpinan; slip final diteruskan kepada pegawai terkait.
+O-01  Laporan Data Pegawai dan Keluarga
+PT Contoh Sejahtera  |  Posisi data: 30 November 2026
+NIP | Nama pegawai | Divisi | Nama keluarga | Hubungan | Status
+PG001 | Raka Pratama | Operasional | Dina Pratama | Pasangan | Aktif
+PG001 | Raka Pratama | Operasional | Arka Pratama | Anak | Aktif
+PG002 | Sinta Lestari | Keuangan | — | — | —
+Sumber: PEGAWAI, DIVISI, KELUARGA. Jumlah pegawai: 2; anggota keluarga aktif: 2.
+Diperiksa: Admin SDM-BPJS  ________________     Disetujui: Pimpinan  ________________
+O-02  Laporan Kelas BPJS Pegawai
+PT Contoh Sejahtera  |  Periode: November 2026
+NIP | Nama pegawai | Divisi | Golongan | Kelas | Tarif/orang (Rp)
+PG001 | Raka Pratama | Operasional | G1 | 2 | 100.000
+PG002 | Sinta Lestari | Keuangan | G2 | 3 | 80.000
+Sumber: PEGAWAI, DIVISI, GOLONGAN_KELAS, TARIF_KELAS; laporan historis memakai BPJS.kelas_bpjs.
+Diperiksa: Admin SDM-BPJS  ________________     Disetujui: Pimpinan  ________________
+O-03  Laporan Perubahan Data Keluarga
+PT Contoh Sejahtera  |  Periode: November 2026
+Tanggal efektif | NIP | Nama keluarga | Perubahan | Status saat ini
+03-11-2026 | PG001 | Arka Pratama | Kelahiran | Aktif
+Sumber: RIWAYAT_KELUARGA, KELUARGA, PEGAWAI; status saat ini berasal dari KELUARGA.
+Diperiksa: Admin SDM-BPJS  ________________     Disetujui: Pimpinan  ________________
+Ketentuan penyajian
+Laporan data keluarga menampilkan pegawai tanpa tanggungan keluarga agar seluruh pegawai tetap tercakup. Laporan kelas menunjukkan hasil pemetaan golongan ke kelas. Laporan perubahan menampilkan tanggal efektif, jenis perubahan, dan status anggota saat laporan dibuat.
+7.4 Rancangan Output (lanjutan)
+O-04  Laporan Premi BPJS Bulanan
+PT Contoh Sejahtera  |  Periode: November 2026  |  Seluruh divisi  |  Nominal dalam rupiah
+NIP / nama | Kelas | Peserta | Premi rutin | Subsidi 60% | Potongan 40%
+PG001 / Raka | 2 | 3 | 300.000 | 180.000 | 120.000
+PG002 / Sinta | 3 | 1 | 80.000 | 48.000 | 32.000
+Total | — | 4 | 380.000 | 228.000 | 152.000
+Sumber: BPJS, PEGAWAI. Nominal historis diambil dari snapshot BPJS.
+Diperiksa: Admin SDM-BPJS  ________________     Disetujui: Pimpinan  ________________
+O-05  Laporan Klaim Exception
+PT Contoh Sejahtera  |  Daftar kasus contoh (periode transaksi belum tersedia di tabel)
+ID klaim | NIP | Jenis klaim | Biaya (Rp) | Status | Penanggung
+1 | PG001 | Obat di luar tanggungan | 150.000 | Disetujui | Perusahaan
+Sumber: KLAIM_EXCEPTION, PEGAWAI. Total biaya: Rp 150.000.
+Diperiksa: Admin SDM-BPJS  ________________     Disetujui: Pimpinan  ________________
+O-06  Laporan Pengajuan Naik Kelas
+PT Contoh Sejahtera  |  Daftar kasus contoh (periode transaksi belum tersedia di tabel)
+ID | NIP | Asal → tujuan | Alasan | Selisih (Rp) | Penanggung
+1 | PG001 | 2 → 1 | Darurat / kelas penuh | 100.000 | Perusahaan
+Sumber: NAIK_KELAS, PEGAWAI. Total selisih: Rp 100.000.
+Diperiksa: Admin SDM-BPJS  ________________     Disetujui: Pimpinan  ________________
+Contoh perhitungan premi rutin PG001
+Komponen | Perhitungan | Hasil
+Jumlah peserta | 1 pegawai + 2 anggota aktif | 3 orang
+Premi rutin | 3 × Rp 100.000 | Rp 300.000
+Subsidi perusahaan | 60% × Rp 300.000 | Rp 180.000
+Potongan pegawai | 40% × Rp 300.000 | Rp 120.000
+Biaya klaim, naik kelas, dan selisih tagihan RS dipisah dari premi rutin. Dalam contoh, ketiganya merupakan biaya yang berbeda, bukan tagihan yang sama.
+7.4 Rancangan Output (lanjutan)
+O-07  Laporan Rekonsiliasi Tagihan Rumah Sakit
+PT Contoh Sejahtera  |  Daftar kasus contoh  |  Nominal dalam rupiah
+ID / NIP | Rumah sakit | Total tagihan | Ditanggung BPJS | Selisih | Status bayar
+1 / PG001 | RS Contoh | 1.500.000 | 1.300.000 | 200.000 | Belum bayar
+Sumber: TAGIHAN_RS, PEGAWAI. Selisih contoh disetujui untuk potongan pegawai; alokasi periode memerlukan catatan tambahan.
+Diperiksa: Admin SDM-BPJS  ________________     Disetujui: Pimpinan  ________________
+O-08  Laporan Potongan Gaji Bulanan
+PT Contoh Sejahtera  |  Periode: November 2026  |  Nominal dalam rupiah
+NIP | Nama | Potongan BPJS | Selisih RS | Total potongan
+PG001 | Raka Pratama | 120.000 | 200.000 | 320.000
+PG002 | Sinta Lestari | 32.000 | 0 | 32.000
+Total | — | 152.000 | 200.000 | 352.000
+Sumber: POTONGAN_GAJI → BPJS → PEGAWAI. Total = potongan BPJS + potongan selisih RS.
+Diperiksa: Admin SDM-BPJS  ________________     Disetujui: Pimpinan  ________________
+O-09  Laporan Rekapitulasi Premi per Divisi dan Perusahaan
+PT Contoh Sejahtera  |  Periode: November 2026  |  Nominal dalam rupiah
+Divisi | Pegawai | Peserta | Premi rutin | Subsidi 60% | Potongan 40%
+Operasional | 1 | 3 | 300.000 | 180.000 | 120.000
+Keuangan | 1 | 1 | 80.000 | 48.000 | 32.000
+Total perusahaan | 2 | 4 | 380.000 | 228.000 | 152.000
+Sumber: BPJS, PEGAWAI, DIVISI. Rekap untuk dasar pembayaran premi rutin; bukan bukti pembayaran.
+Diperiksa: Admin SDM-BPJS  ________________     Disetujui: Pimpinan  ________________
+Ringkasan biaya di luar premi rutin
+Komponen | Perusahaan (Rp) | Pegawai (Rp)
+Klaim exception | 150.000 | 0
+Naik kelas darurat | 100.000 | 0
+Selisih tagihan RS | 0 | 200.000
+Total biaya tambahan | 250.000 | 200.000
+Total biaya tambahan simulasi Rp 450.000. Bagian pegawai Rp 200.000 sudah masuk O-08, sehingga tidak ditambahkan lagi ke total potongan.
+7.5 Rancangan Slip Gaji Final
+Slip gaji final menyajikan informasi gaji dari dokumen eksternal serta potongan BPJS dan selisih RS dari sistem. Format ini merupakan contoh integrasi, bukan modul penggajian lengkap.
+PT Contoh Sejahtera — SLIP GAJI FINAL
+Periode: November 2026  |  NIP: PG001  |  Nama: Raka Pratama  |  Divisi: Operasional
+Uraian | Nominal (Rp)
+Gaji pokok (dari slip eksternal) | 5.000.000
+Potongan premi BPJS (40%) | 120.000
+Potongan selisih tagihan RS | 200.000
+Total potongan BPJS dan RS | 320.000
+Gaji setelah potongan BPJS dan RS | 4.680.000
+Subsidi perusahaan Rp 180.000 tidak mengurangi gaji pegawai. Simulasi tidak mencakup tunjangan, pajak, atau potongan penggajian lain.
+Diperiksa: Admin SDM-BPJS  ________________     Disetujui: Pimpinan  ________________
+7.6 Validasi dan keterbatasan rancangan
+Aspek | Ketentuan / tindak lanjut
+Perhitungan premi | Jumlah peserta = 1 + keluarga aktif; premi = jumlah peserta × tarif. Subsidi 60% dan potongan 40% dihitung dari premi rutin.
+Konsistensi periode | NIP + periode unik pada BPJS; id_bpjs unik pada POTONGAN_GAJI. Simpan nilai premi sebagai snapshot.
+Riwayat perubahan | Tanggal efektif wajib diperhatikan. Mekanisme cut-off perubahan tengah bulan belum ditentukan dalam dokumen.
+Kasus khusus | TAGIHAN_RS, KLAIM_EXCEPTION, NAIK_KELAS belum memiliki tanggal/periode atau relasi transaksi ke BPJS. Tambahkan pencatatan alokasi periode, bukti persetujuan dan referensi sumber untuk mencegah duplikasi.
+Pembayaran premi | Tidak ada tabel transaksi pembayaran; rekap O-09 adalah dasar pembayaran, bukan bukti lunas.
+Bayi dan gaji | Nomor/status pendaftaran bayi dan data gaji pokok belum tersedia; integrasi atau perluasan skema dibutuhkan jika akan disimpan.
+Akses laporan | Admin mengelola data; pimpinan melihat laporan, dan pegawai menerima slip miliknya. Hak akses ini adalah usulan implementasi.
+Kesimpulan: rancangan input-output menghubungkan dokumen sumber, proses, tabel dan laporan. Rancangan dapat digunakan sebagai acuan pengembangan antarmuka dan pencetakan laporan setelah aturan periode serta keterbatasan skema diselesaikan.
